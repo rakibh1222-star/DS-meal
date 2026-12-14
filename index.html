@@ -1,0 +1,172 @@
+<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DS Meal</title><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#12151A">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script><script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<style>:root{color-scheme:dark;--o:#FF6B00;--bg:#12151A;--s:#1C2128;--l:#2D343E;--m:#9AA3AF}*{box-sizing:border-box;margin:0}
+body{background:var(--bg);color:#fff;font:16px/1.5 sans-serif;padding-bottom:78px}header{display:flex;justify-content:space-between;align-items:center;padding:12px 16px}header b{font-size:22px}header b i{color:var(--o);font-style:normal}
+main{padding:0 16px}h2{font-size:17px;margin:18px 0 6px;color:var(--o)}.g{display:grid;grid-template-columns:1fr 1fr;gap:8px}.g div{background:var(--s);border-radius:12px;padding:10px;color:var(--m)}.g b{display:block;font-size:22px;color:#fff}
+.g div:first-child{grid-column:span 2;background:var(--o);color:#fff}.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--l)}.row small{display:block;color:var(--m)}
+input,select,button{font:inherit;width:100%;padding:11px;margin:4px 0;border-radius:10px;border:1px solid var(--l);background:var(--s);color:#fff}button{background:var(--o);border:0;font-weight:bold}
+button.s{width:auto;padding:6px 14px;margin:0 0 0 6px}button.off{background:var(--l)}.nav{display:flex;align-items:center;justify-content:space-between}
+nav{position:fixed;bottom:0;left:0;right:0;display:flex;background:var(--s)}nav button{background:none;margin:0;color:var(--m);font-size:14px}nav button.on{color:var(--o)}
+.c{background:var(--s);border-radius:14px;padding:12px;margin:10px 0}.c h3{font-size:14px;color:var(--m);margin-bottom:8px;font-weight:600}
+.lg{display:flex;gap:12px;font-size:12px;color:var(--m);flex-wrap:wrap;margin-top:6px}.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px}
+.hb{height:10px;border-radius:6px;background:var(--l);overflow:hidden;margin:3px 0 8px}.hb u{display:block;height:100%;border-radius:6px;text-decoration:none;transform-origin:left}
+.pos{color:#4ADE80}.neg{color:#F87171}.mb{display:flex;justify-content:space-between;font-size:14px}
+.an .hb u{animation:sx .8s both}.an .bg{animation:sy .6s both;transform-box:fill-box;transform-origin:bottom}.ln{stroke-dasharray:1}.an .ln{animation:dr 1.2s both}.an .ar{animation:fd 1.4s both}.an .dn{animation:dd 1s both}.an .g div{animation:up .5s both}
+@keyframes sx{from{transform:scaleX(0)}}@keyframes sy{from{transform:scaleY(0)}}@keyframes dr{from{stroke-dashoffset:1}to{stroke-dashoffset:0}}@keyframes fd{from{opacity:0}}@keyframes dd{from{stroke-dasharray:0 100}}@keyframes up{from{opacity:0;transform:translateY(10px)}}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:#fff;color:#000;padding:8px 18px;border-radius:20px;opacity:0;pointer-events:none;transition:.3s;z-index:9}#toast.on{opacity:1}
+.sh{overflow-x:auto;background:var(--s);border-radius:12px;margin:8px 0}.sh table{border-collapse:collapse;font-size:13px;min-width:100%}.sh th,.sh td{padding:7px 8px;text-align:center;border-bottom:1px solid var(--l);white-space:nowrap}.sh th{color:var(--m);font-weight:600}.sh th:first-child,.sh td:first-child{position:sticky;left:0;background:#222932;text-align:left;z-index:1}.sh td.z{color:#4B5563}.sh td.f{opacity:.45}.sh td.on{color:#fff;background:rgba(255,107,0,.28);font-weight:bold}.sh .tt td{font-weight:bold;color:var(--o);border-top:2px solid var(--o)}.sh .tc{background:rgba(255,107,0,.12);font-weight:bold;color:var(--o)}.sh th.td{color:var(--o)}
+.bd{padding:4px 10px;border-radius:14px;font-weight:bold;font-size:14px}.bd.pos{background:rgba(74,222,128,.15)}.bd.neg{background:rgba(248,113,113,.15)}.bd.zz{background:var(--l);color:var(--m)}
+nav button{font-size:13px;padding:11px 2px}
+.gr{display:inline-block;font-size:28px;font-weight:800;line-height:1.3;margin:2px 0 10px;background:linear-gradient(90deg,#FF6B00 0%,#fff 100%);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent;animation:up .6s both}
+.dl{background:var(--s);color:var(--o);border:1px solid var(--o);margin:10px 0}</style></head><body>
+<header><b>DS <i>MEAL</i></b><span><button class="s off" id="lg" onclick="swapLang()"></button></span></header><main id="v"></main><nav id="nav"></nav><div id="toast"></div>
+<script>
+// ====== শুধু এই অংশটুকু বদলান / Edit only this block ======
+// ১) Admin Gmail (এই Gmail দিয়ে আপনি অ্যাডমিন হবেন; rules.txt এও একই Gmail দিতে হবে)
+var ADMIN='rakibh1222@gmail.com';
+// ২) Firebase Console -> Project settings -> Your apps -> Web app -> firebaseConfig
+var FIREBASE_CONFIG={apiKey:"AIzaSyASg0ezPHpUB_-RgoBtmjPwdCUMITasNFA",authDomain:"ds-meal-526b2.firebaseapp.com",projectId:"ds-meal-526b2",appId:"1:1078765662041:web:27388c0d02dae790ffe648"};
+</script>
+<script>
+firebase.initializeApp(FIREBASE_CONFIG);
+var auth=firebase.auth(),db=firebase.firestore();db.enablePersistence().catch(function(){});
+var T={dash:['Dashboard','ড্যাশবোর্ড'],meal:['Meals','মিল'],acc:['Accounts','হিসাব'],mem:['Members','মেম্বার'],today:['Meals on this day','এই দিনের মিল'],cash:['Money in hand','হাতে টাকা আছে'],rate:['Meal rate','মিল রেট'],total:['Total meals','মোট মিল'],bazar:['Bazar','বাজার'],service:['Service bills','সার্ভিস বিল'],
+sum:['Member summary','মেম্বারদের হিসাব'],paid:['Deposit','জমা'],meals:['Meals','মিল'],bal:['Balance','ব্যালেন্স'],on:['ON','চালু'],off:['OFF','বন্ধ'],lock:['Closed after 8 AM','সকাল ৮টার পর বন্ধ'],dep:['Deposit','জমা'],bill:['Service bill','সার্ভিস বিল'],Electricity:['Electricity','বিদ্যুৎ বিল'],Gas:['Gas','গ্যাস বিল'],Maid:['Maid','বুয়া বিল'],Internet:['Internet','নেট বিল'],
+amount:['Amount','টাকার পরিমাণ'],note:['Note / items','নোট / কী কী'],add:['Save','সেভ করুন'],name:['Name','নাম'],addm:['Add member','মেম্বার যোগ করুন'],login:['Sign in with Google','Google দিয়ে লগইন'],logout:['Logout','লগআউট'],no:['This Gmail has no access. Ask the admin.','এই Gmail-এর অনুমতি নেই। অ্যাডমিনকে বলুন।'],empty:['Nothing yet','এখনো কিছু নেই'],del:['Delete?','মুছবেন?'],used:['This member has records, so cannot be removed','এই মেম্বারের হিসাব আছে, তাই মোছা যাবে না'],fail:['Not saved','সেভ হয়নি'],bad:['Check the details','তথ্য ঠিক করে দিন'],bm:['Shopper','যে বাজার করেছে'],exp:['Total expense','মোট খরচ'],avg:['Avg expense / day','গড় খরচ / দিন'],cDay:['Daily expense','দৈনিক খরচ'],cMeal:['Meals per day','দিনে মিল'],cSplit:['Where the money went','টাকা কোথায় গেছে'],cMem:['Meals by member','মেম্বার অনুযায়ী মিল'],cDvE:['Deposit vs expense','জমা বনাম খরচ'],left:['Left','বাকি'],dl:['📥 Download full hisab (JPEG)','📥 পুরো হিসাব ডাউনলোড (JPEG)'],rep:['Full Hisab','পুরো হিসাব'],txs:['Transactions','লেনদেন'],dte:['Date','তারিখ'],typ:['Type','ধরন'],amt:['Amount','টাকা'],fund:['Paid from fund','ফান্ড থেকে দেওয়া'],own:['Own pocket (refund due)','নিজের পকেট (ফেরত পাবে)'],saved:['Saved ✓','সেভ হয়েছে ✓'],tot:['Total','মোট'],cong:['Congratulations','অভিনন্দন'],delm:['Delete this member and ALL their meals, deposits and bazar?','এই মেম্বার এবং তার সব মিল, জমা ও বাজার মুছে যাবে। মুছবেন?'],accAdm:['Accounts access','হিসাব এডিট অ্যাক্সেস'],rem:['📧 Send reminder','📧 রিমাইন্ডার পাঠান'],nm:['Bazar is not divided yet: no meals are counted this month. Turn meals ON in the Meals tab (admin can do it for everyone).','বাজারের টাকা এখনো ভাগ হয়নি: এই মাসে কোনো মিল গোনা হয়নি। মিল ট্যাবে মিল চালু করুন (অ্যাডমিন সবার জন্য করতে পারবেন)।'],sheet:['Sheet','মিল শীট'],settle:['Final settlement','চূড়ান্ত হিসাব'],mc:['Meal cost','মিলের খরচ'],sv:['Service','সার্ভিস'],res:['Result','ফলাফল'],get:['Will get','পাবে'],pay:['Must pay','দিতে হবে'],set:['Settled','মিটে গেছে'],tc:['Total cost','মোট খরচ'],oc:['Bazar refund (own pocket)','বাজার ফেরত (নিজের টাকা)'],ro:['View only — everyone can see, nobody can edit here','শুধু দেখার জন্য — সবাই দেখতে পারবে, এখানে কিছু বদলানো যাবে না'],sheetT:['Monthly meal sheet','মাসের মিল শীট'],gen:['Generated','তৈরি']};
+var L=localStorage.dsl=='en'?0:1,D={members:[],meals:[],tx:[],acc:[]},user=null,denied=false,tab=0,day=today(),month=today().slice(0,7),subs=[],kind='dep',F={},lastKey='';
+function t(k){return T[k][L]}
+function now(){return new Date(Date.now()+216e5).toISOString()}
+function today(){return now().slice(0,10)}
+function num(n){return Number(n).toLocaleString(L?'bn-BD':'en-IN',{maximumFractionDigits:2})}
+function tk(n){return'৳'+num(n)}
+function date(d,o){return new Date(d+'T12:00:00Z').toLocaleDateString(L?'bn-BD':'en-GB',o||{day:'numeric',month:'short',year:'numeric',timeZone:'UTC'})}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return'&#'+c.charCodeAt(0)+';'})}
+function $(i){return document.getElementById(i)}
+function isAdmin(){return !!user&&user.email.toLowerCase()==ADMIN.toLowerCase()}
+function greet(){var m=D.members.filter(function(x){return x.id==user.email})[0],n=m?m.n:(user.displayName||user.email);return'<div class="gr">'+t('cong')+' '+esc(n)+'</div>'}
+function isAcc(){return isAdmin()||(user&&D.acc.indexOf(user.email)>=0)}
+function toggleAcc(i){var e=D.members[i].id,l=D.acc.slice(),k=l.indexOf(e);if(k>=0)l.splice(k,1);else l.push(e);db.doc('settings/ds_admins').set({emails:l}).catch(fail)}
+function who(e){var m=D.members.filter(function(x){return x.id==e})[0];return esc(m?m.n:e)}
+function fail(e){alert(t('fail')+(e&&e.code?' ('+e.code+')':''))}
+function toast(m){var e=$('toast');e.textContent=m;e.className='on';setTimeout(function(){e.className=''},2000)}
+function dim(m){return new Date(Date.UTC(+m.slice(0,4),+m.slice(5,7),0)).getUTCDate()}
+function whoRaw(e){var m=D.members.filter(function(x){return x.id==e})[0];return m?m.n:e}
+function total(a,f){return a.reduce(function(s,x){return s+f(x)},0)}
+function eaten(m,e){return total(D.meals,function(x){return x.d.slice(0,7)==m&&x.d<=today()&&(!e||x.e==e)?x.c:0})}
+function spent(m,k){return total(D.tx,function(x){return x.t==k&&x.d.slice(0,7)==m?x.a:0})}
+function rate(m){var n=eaten(m);return n?spent(m,'bazar')/n:0}
+function upto(x){return x.d.slice(0,7)<=month}
+function balance(e){var ms={};D.meals.forEach(function(x){if(upto(x))ms[x.d.slice(0,7)]=1});
+return total(D.tx,function(x){if(!upto(x))return 0;if(x.t=='dep')return x.e==e?x.a:0;if(x.t=='bazar')return x.p=='own'&&x.e==e?x.a:0;return x.t=='bill'&&x.s.indexOf(e)>=0?-x.a/x.s.length:0})-total(Object.keys(ms),function(m){return eaten(m,e)*rate(m)})}
+function cash(){return total(D.tx,function(x){return upto(x)?(x.t=='dep'?x.a:(x.p=='own'?0:-x.a)):0})}
+function row(a,b,c){return'<div class="row"><div>'+a+'<small>'+b+'</small></div><div>'+c+'</div></div>'}
+function stepper(label,f){return'<div class="nav"><button class="s off" onclick="'+f+'(-1)">‹</button><b>'+label+'</b><button class="s off" onclick="'+f+'(1)">›</button></div>'}
+function mv(n){var d=new Date(month+'-15T00:00:00Z');d.setUTCMonth(d.getUTCMonth()+n);month=d.toISOString().slice(0,7);draw()}
+function dv(n){day=new Date(Date.parse(day)+n*864e5).toISOString().slice(0,10);draw()}
+function swapLang(){L=1-L;localStorage.dsl=L?'bn':'en';draw()}
+function go(i){tab=i;draw();scrollTo(0,0)}
+function count(e){var x=D.meals.filter(function(x){return x.e==e&&x.d==day})[0];return x?x.c:0}
+function open_(){return isAdmin()||day>today()||(day==today()&&now().slice(11,13)<'08')}
+function set(i,c){var e=D.members[i].id;if(!open_()||c<0)return;db.doc('ds_meals/'+day+'_'+e).set({d:day,e:e,c:c}).catch(fail)}
+function addTx(){var a=Number($('am').value),d=$('dt').value;if(!(a>0)||!d||!D.members.length){alert(t('bad'));return}
+var x={t:kind,a:a,d:d,note:$('nt').value.trim()};if(kind=='bill'){x.k=$('bk').value;x.s=D.members.map(function(m){return m.id})}else{x.e=$('me').value;if(kind=='bazar')x.p=$('pd').value}
+db.collection('ds_tx').add(x).then(function(){F={};month=d.slice(0,7);toast(t('saved'));draw()}).catch(fail)}
+function delTx(id){if(confirm(t('del')))db.doc('ds_tx/'+id).delete().catch(fail)}
+function addM(){var n=$('mn').value.trim(),e=$('mg').value.trim().toLowerCase();if(!n||!/^\S+@\S+\.\S+$/.test(e)){alert(t('bad'));return}db.doc('ds_members/'+e).set({n:n}).catch(fail)}
+function delM(i){var m=D.members[i],e=m.id;if(!confirm(t('delm')+' ('+m.n+')'))return;var b=db.batch();b.delete(db.doc('ds_members/'+e));
+D.meals.forEach(function(x){if(x.e==e)b.delete(db.doc('ds_meals/'+x.id))});
+D.tx.forEach(function(x){if(x.e==e)b.delete(db.doc('ds_tx/'+x.id));else if((x.s||[]).indexOf(e)>=0){var s2=x.s.filter(function(y){return y!=e});if(s2.length)b.update(db.doc('ds_tx/'+x.id),{s:s2});else b.delete(db.doc('ds_tx/'+x.id))}});
+if(D.acc.indexOf(e)>=0)b.set(db.doc('settings/ds_admins'),{emails:D.acc.filter(function(y){return y!=e})});b.commit().catch(fail)}
+function login(){auth.signInWithPopup(new firebase.auth.GoogleAuthProvider()).catch(function(e){alert(e.code)})}
+function txList(k){return D.tx.filter(function(x){return x.t==k&&x.d.slice(0,7)==month}).sort(function(a,b){return b.d.localeCompare(a.d)}).map(function(x){return row(k=='bill'?t(x.k):who(x.e),date(x.d)+' '+esc(x.note)+(x.p=='own'?' • '+t('own'):''),tk(x.a)+(isAcc()?' <button class="s off" onclick="delTx(\''+esc(x.id)+'\')">✕</button>':''))}).join('')||'<p>'+t('empty')+'</p>'}
+
+
+function settle(e,m){m=m||month;var n=eaten(m,e),r=rate(m),sv=total(D.tx,function(x){return x.t=='bill'&&x.d.slice(0,7)==m&&(x.s||[]).indexOf(e)>=0?x.a/x.s.length:0}),dp=total(D.tx,function(x){return x.t=='dep'&&x.e==e&&x.d.slice(0,7)==m?x.a:0}),ow=total(D.tx,function(x){return x.t=='bazar'&&x.p=='own'&&x.e==e&&x.d.slice(0,7)==m?x.a:0});
+return{n:n,r:r,cost:n*r,sv:sv,dp:dp,ow:ow,net:dp+ow-n*r-sv}}
+function resText(net){var v=Math.round(net);return v==0?t('set'):(v>0?t('get'):t('pay'))+' '+tk(Math.abs(v))}
+function remind(i){var m=D.members[i];if(!m)return;var sub='DS Meal — টাকা জমা দিন',body='মিলে আপনার টাকা পরিমান কমে গেছে। অনুগ্রহ করে মিল ম্যানেজারের কাছে পরিমানমত টাকা জমা করুন।';location.href='mailto:'+m.id+'?subject='+encodeURIComponent(sub)+'&body='+encodeURIComponent(body)}
+function settleHtml(){return'<h2>'+t('settle')+'</h2>'+(spent(month,'bazar')>0&&!eaten(month)?'<div class="c neg" style="border:1px solid #F87171">⚠ '+t('nm')+'</div>':'')+(D.members.map(function(m,i){var s=settle(m.id),v=Math.round(s.net);
+return'<div class="c"><div class="mb" style="align-items:center;margin-bottom:6px"><b style="font-size:17px">'+esc(m.n)+'</b><span class="bd '+(v>0?'pos':v<0?'neg':'zz')+'">'+resText(s.net)+'</span></div>'+
+'<div class="mb"><span style="color:var(--m)">'+t('meals')+' '+num(s.n)+' × '+tk(s.r)+'</span><span>'+tk(s.cost)+'</span></div>'+
+'<div class="mb"><span style="color:var(--m)">'+t('service')+'</span><span>+ '+tk(s.sv)+'</span></div>'+
+'<div class="mb" style="border-top:1px solid var(--l);margin-top:4px;padding-top:4px"><span>'+t('tc')+'</span><b>'+tk(s.cost+s.sv)+'</b></div>'+
+'<div class="mb"><span style="color:var(--m)">'+t('paid')+'</span><span>− '+tk(s.dp)+'</span></div>'+
+(s.ow?'<div class="mb"><span style="color:var(--m)">'+t('oc')+'</span><span>− '+tk(s.ow)+'</span></div>':'')+(isAcc()&&v<0?'<button class="off" style="margin-top:8px" onclick="remind('+i+')">'+t('rem')+'</button>':'')+'</div>'}).join('')||'<p>'+t('empty')+'</p>')}
+function sheetHtml(){var n=dim(month),mp={},i,td=today(),h='<h2>'+t('sheetT')+'</h2><small style="color:var(--m)">'+t('ro')+'</small>';
+D.meals.forEach(function(x){if(x.d.slice(0,7)==month)mp[x.e+'_'+x.d]=x.c});
+var key=function(i){return month+'-'+('0'+(i+1)).slice(-2)};
+h+='<div class="sh"><table><tr><th>'+t('name')+'</th>';for(i=0;i<n;i++)h+='<th'+(key(i)==td?' class="td"':'')+'>'+num(i+1)+'</th>';h+='<th class="tc">'+t('tot')+'</th></tr>';
+D.members.forEach(function(m){h+='<tr><td>'+esc(m.n)+'</td>';for(i=0;i<n;i++){var c=mp[m.id+'_'+key(i)]||0;h+='<td class="'+(c?'on':'z')+(key(i)>td?' f':'')+'">'+(c?num(c):'·')+'</td>'}h+='<td class="tc">'+num(eaten(month,m.id))+'</td></tr>'});
+h+='<tr class="tt"><td>'+t('tot')+'</td>';for(i=0;i<n;i++){var c=total(D.members,function(m){return mp[m.id+'_'+key(i)]||0});h+='<td class="'+(key(i)>td?'f':'')+'">'+(c?num(c):'·')+'</td>'}h+='<td class="tc">'+num(eaten(month))+'</td></tr></table></div>';return h}
+
+function saveForm(){['am','dt','nt','me','bk','pd'].forEach(function(i){var e=$(i);if(e)F[i]=e.value})}
+function restoreForm(f){Object.keys(F).forEach(function(i){var e=$(i);if(e)e.value=F[i]});if(f&&$(f)){try{$(f).focus()}catch(e){}}}
+function counters(){[].forEach.call(document.querySelectorAll('[data-v]'),function(el){var v=+el.dataset.v,f=el.dataset.f=='tk'?tk:num,s=performance.now();(function st(n){var p=Math.min(1,(n-s)/800),e=1-Math.pow(1-p,3);el.textContent=f(v*e);if(p<1)requestAnimationFrame(st)})(s)})}
+function stat(k,v,f){return[k,(f=='tk'?tk:num)(v),v,f]}
+function dailyChart(bz,bl,n){var W=340,mx=1,i,s='';for(i=0;i<n;i++)mx=Math.max(mx,bz[i]+bl[i]);var bw=W/n,td=today();
+for(i=0;i<n;i++){var x=i*bw+1,w=Math.max(1,bw-2),a=bz[i]/mx*96,b=bl[i]/mx*96,dl='style="animation-delay:'+i*20+'ms"';
+if(month+'-'+('0'+(i+1)).slice(-2)==td)s+='<rect x="'+i*bw+'" y="0" width="'+bw+'" height="112" fill="#fff" opacity=".07"/>';
+if(a>0)s+='<rect class="bg" '+dl+' x="'+x+'" y="'+(110-a)+'" width="'+w+'" height="'+a+'" rx="2" fill="#FF6B00"/>';
+if(b>0)s+='<rect class="bg" '+dl+' x="'+x+'" y="'+(110-a-b)+'" width="'+w+'" height="'+b+'" rx="2" fill="#4DA3FF"/>';
+if(i==0||(i+1)%5==0)s+='<text x="'+(x+w/2)+'" y="126" text-anchor="middle" fill="#9AA3AF" font-size="9">'+num(i+1)+'</text>'}
+return'<svg viewBox="0 0 340 132" width="100%"><line x1="0" x2="340" y1="110.5" y2="110.5" stroke="#2D343E"/>'+s+'<text x="0" y="9" fill="#9AA3AF" font-size="9">'+tk(mx)+'</text></svg>'}
+function mealChart(ml,n){var W=340,mm=1,i,p=[];for(i=0;i<n;i++)mm=Math.max(mm,ml[i]);
+for(i=0;i<n;i++)p.push([10+i*(W-20)/(n-1),105-ml[i]/mm*88,ml[i]]);
+var d='M'+p.map(function(q){return q[0].toFixed(1)+' '+q[1].toFixed(1)}).join('L'),dots=p.map(function(q){return q[2]?'<circle cx="'+q[0].toFixed(1)+'" cy="'+q[1].toFixed(1)+'" r="2.5" fill="#4ADE80"/>':''}).join('');
+var lb=p.map(function(q,i){return i==0||(i+1)%5==0?'<text x="'+q[0].toFixed(1)+'" y="126" text-anchor="middle" fill="#9AA3AF" font-size="9">'+num(i+1)+'</text>':''}).join('');
+return'<svg viewBox="0 0 340 132" width="100%"><line x1="0" x2="340" y1="110.5" y2="110.5" stroke="#2D343E"/><path class="ar" d="'+d+'L'+(W-10)+' 110L10 110Z" fill="#4ADE80" opacity=".15"/><path class="ln" pathLength="1" d="'+d+'" fill="none" stroke="#4ADE80" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>'+dots+lb+'<text x="0" y="9" fill="#9AA3AF" font-size="9">'+num(mm)+'</text></svg>'}
+function donut(bz,bl){var tt=bz+bl;if(!tt)return'<p style="color:var(--m)">'+t('empty')+'</p>';var pb=bz/tt*100,pl=bl/tt*100;
+return'<div style="display:flex;align-items:center;gap:14px"><svg viewBox="0 0 120 120" width="120" height="120" style="flex:none"><circle cx="60" cy="60" r="42" fill="none" stroke="var(--l)" stroke-width="16"/><g transform="rotate(-90 60 60)"><circle class="dn" cx="60" cy="60" r="42" fill="none" stroke="#FF6B00" stroke-width="16" pathLength="100" stroke-dasharray="'+pb+' '+(100-pb)+'"/><circle class="dn" cx="60" cy="60" r="42" fill="none" stroke="#4DA3FF" stroke-width="16" pathLength="100" stroke-dasharray="'+pl+' '+(100-pl)+'" stroke-dashoffset="'+(-pb)+'"/></g><text x="60" y="64" text-anchor="middle" fill="#fff" font-size="13" font-weight="bold">'+tk(tt)+'</text></svg><div style="flex:1;font-size:14px"><div><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#FF6B00;margin-right:6px"></i>'+t('bazar')+'<br><b>'+tk(bz)+'</b> <small style="color:var(--m)">'+num(Math.round(pb))+'%</small></div><div style="margin-top:8px"><i style="display:inline-block;width:10px;height:10px;border-radius:3px;background:#4DA3FF;margin-right:6px"></i>'+t('service')+'<br><b>'+tk(bl)+'</b> <small style="color:var(--m)">'+num(Math.round(pl))+'%</small></div></div></div>'}
+function bar(label,v,mx,col,right){return'<div class="mb"><span>'+label+'</span><b>'+right+'</b></div><div class="hb"><u style="width:'+(mx?Math.max(v/mx*100,v>0?2:0):0)+'%;background:'+col+'"></u></div>'}
+function charts(){var n=dim(month),bz=[],bl=[],ml=[],i;for(i=0;i<n;i++){bz.push(0);bl.push(0);ml.push(0)}
+D.tx.forEach(function(x){if(x.d.slice(0,7)!=month)return;var k=+x.d.slice(8,10)-1;if(x.t=='bazar')bz[k]+=x.a;else if(x.t=='bill')bl[k]+=x.a});
+D.meals.forEach(function(x){if(x.d.slice(0,7)==month)ml[+x.d.slice(8,10)-1]+=x.c});
+var B=spent(month,'bazar'),S=spent(month,'bill'),dep=spent(month,'dep'),ex=B+S,mx=Math.max(dep,ex),mem=D.members.map(function(m){return[m.n,eaten(month,m.id)]}),mm=Math.max.apply(null,mem.map(function(a){return a[1]}).concat(1));
+return'<div class="c"><h3>'+t('cDvE')+'</h3>'+bar(t('paid'),dep,mx,'#4ADE80',tk(dep))+bar(t('exp'),ex,mx,'#FF6B00',tk(ex))+'<div class="mb"><span>'+t('left')+'</span><b class="'+(dep-ex<0?'neg':'pos')+'">'+tk(dep-ex)+'</b></div></div>'+
+'<div class="c"><h3>'+t('cDay')+'</h3>'+dailyChart(bz,bl,n)+'<div class="lg"><span><i style="background:#FF6B00"></i>'+t('bazar')+'</span><span><i style="background:#4DA3FF"></i>'+t('service')+'</span></div></div>'+
+'<div class="c"><h3>'+t('cSplit')+'</h3>'+donut(B,S)+'</div>'+
+'<div class="c"><h3>'+t('cMeal')+'</h3>'+mealChart(ml,n)+'</div>'+
+'<div class="c"><h3>'+t('cMem')+'</h3>'+(mem.length?mem.map(function(a){return bar(esc(a[0]),a[1],mm,'#FF6B00',num(a[1]))}).join(''):'<p>'+t('empty')+'</p>')+'</div>'}
+function report(){var rows=D.tx.filter(function(x){return x.d.slice(0,7)==month}).sort(function(a,b){return a.d.localeCompare(b.d)}),M=D.members,W=1080,P=48,FN='"Noto Sans Bengali","Hind Siliguri","Segoe UI",Roboto,sans-serif';
+var img=new Image();img.onload=function(){build(img)};img.onerror=function(){build(null)};img.src='icon.png';
+function build(img){
+function paint(x){var y=0;x.textBaseline='middle';x.fillStyle='#fff';x.fillRect(0,0,W,9999);x.fillStyle='#FF6B00';x.fillRect(0,0,W,150);
+if(img)x.drawImage(img,W-P-96,27,96,96);x.fillStyle='#fff';x.textAlign='left';x.font='bold 44px '+FN;x.fillText('DS MEAL — '+t('rep'),P,52);x.font='28px '+FN;x.fillText(date(month+'-15',{month:'long',year:'numeric'}),P,106);
+var dep=spent(month,'dep'),B=spent(month,'bazar'),S=spent(month,'bill'),cs=cash(),st=[['cash',tk(cs),cs<0?'#DC2626':'#16A34A'],['paid',tk(dep),'#111'],['exp',tk(B+S),'#111'],['bazar',tk(B),'#111'],['service',tk(S),'#111'],['rate',tk(rate(month)),'#111']];
+y=180;st.forEach(function(a,i){var x0=P+(i%3)*338,y0=y+Math.floor(i/3)*120;x.fillStyle='#F3F4F6';x.fillRect(x0,y0,318,100);x.textAlign='left';x.fillStyle='#6B7280';x.font='22px '+FN;x.fillText(t(a[0]),x0+16,y0+28);x.fillStyle=a[2];x.font='bold 34px '+FN;x.fillText(a[1],x0+16,y0+68)});
+y+=250;
+function sec(s){x.fillStyle='#FF6B00';x.textAlign='left';x.font='bold 32px '+FN;x.fillText(s,P,y+16);y+=46}
+function head(cols){x.fillStyle='#1C2128';x.fillRect(P,y,W-2*P,48);x.fillStyle='#fff';x.font='bold 21px '+FN;cols.forEach(function(c){x.textAlign=c[2]?'right':'left';x.fillText(c[0],c[1],y+24)});y+=48}
+function fit(s,w){s=String(s||'');if(x.measureText(s).width<=w)return s;while(s.length&&x.measureText(s+'…').width>w)s=s.slice(0,-1);return s+'…'}
+sec(t('settle'));head([[t('name'),P+16],[t('meals'),290,1],[t('mc'),425,1],[t('sv'),545,1],[t('paid'),665,1],[t('res'),W-P-16,1]]);
+var tN=0,tC=0,tS=0,tD=0;
+M.forEach(function(m,i){var q=settle(m.id),v=Math.round(q.net);tN+=q.n;tC+=q.cost;tS+=q.sv;tD+=q.dp+q.ow;x.fillStyle=i%2?'#F9FAFB':'#fff';x.fillRect(P,y,W-2*P,52);x.font='22px '+FN;x.fillStyle='#111';x.textAlign='left';x.fillText(fit(m.n,190),P+16,y+26);
+x.textAlign='right';x.fillText(num(q.n),290,y+26);x.fillText(tk(q.cost),425,y+26);x.fillText(tk(q.sv),545,y+26);x.fillText(tk(q.dp+q.ow),665,y+26);x.font='bold 22px '+FN;x.fillStyle=v>0?'#16A34A':v<0?'#DC2626':'#6B7280';x.fillText(resText(q.net),W-P-16,y+26);y+=52});
+x.fillStyle='#FFF1E6';x.fillRect(P,y,W-2*P,52);x.fillStyle='#111';x.font='bold 22px '+FN;x.textAlign='left';x.fillText(t('tot'),P+16,y+26);x.textAlign='right';x.fillText(num(tN),290,y+26);x.fillText(tk(tC),425,y+26);x.fillText(tk(tS),545,y+26);x.fillText(tk(tD),665,y+26);y+=52+44;
+sec(t('txs'));head([[t('dte'),P+16],[t('typ'),210],[t('name'),400],[t('note'),560],[t('amt'),W-P-16,1]]);
+if(!rows.length){x.fillStyle='#6B7280';x.font='22px '+FN;x.textAlign='left';x.fillText(t('empty'),P+16,y+26);y+=52}
+rows.forEach(function(q,i){x.fillStyle=i%2?'#F9FAFB':'#fff';x.fillRect(P,y,W-2*P,48);x.font='22px '+FN;x.fillStyle='#111';x.textAlign='left';
+x.fillText(date(q.d,{day:'numeric',month:'short',timeZone:'UTC'}),P+16,y+24);x.fillText(fit(q.t=='bill'?t(q.k):t(q.t=='dep'?'dep':'bazar'),170),210,y+24);x.fillText(fit(q.t=='bill'?'':whoRaw(q.e),150),400,y+24);x.fillText(fit(q.note,260),560,y+24);
+x.textAlign='right';x.font='bold 22px '+FN;x.fillStyle=q.t=='dep'?'#16A34A':'#DC2626';x.fillText((q.t=='dep'?'+':'−')+tk(q.a),W-P-16,y+24);y+=48});
+y+=30;x.fillStyle='#9CA3AF';x.font='20px '+FN;x.textAlign='left';x.fillText('DS Meal • '+t('gen')+': '+new Date().toLocaleDateString(L?'bn-BD':'en-GB',{day:'numeric',month:'short',year:'numeric'}),P,y);return y+50}
+var c=document.createElement('canvas');c.width=W;c.height=10;var H=paint(c.getContext('2d'));c.width=W;c.height=H;paint(c.getContext('2d'));
+c.toBlob(function(b){if(!b){fail();return}var a=document.createElement('a');a.href=URL.createObjectURL(b);a.download='DS-Meal-'+month+'.jpg';document.body.appendChild(a);a.click();setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},4000);toast(t('saved'))},'image/jpeg',.92)}}
+function draw(){saveForm();var af=document.activeElement&&document.activeElement.id,h='';$('lg').textContent=L?'English':'বাংলা';document.documentElement.lang=L?'bn':'en';
+if(!user||denied){$('nav').innerHTML='';$('v').innerHTML=user?'<p>'+t('no')+'<br>'+esc(user.email)+'</p><button onclick="auth.signOut()">'+t('logout')+'</button>':(/YOUR/.test(FIREBASE_CONFIG.apiKey+ADMIN)?'<p style="color:#F87171">index.html-এর শুরুতে আপনার Firebase config আর Admin email বসান। / Fill in your Firebase config and admin email at the top of index.html.</p>':'')+'<button onclick="login()">'+t('login')+'</button>';return}
+$('nav').innerHTML=['dash','meal','sheet','acc','mem'].map(function(k,i){return'<button class="'+(i==tab?'on':'')+'" onclick="go('+i+')">'+t(k)+'</button>'}).join('');
+var onDay=total(D.meals,function(x){return x.d==day?x.c:0});
+if(tab!=1)h=(tab==0?greet():'')+stepper(date(month+'-15',{month:'long',year:'numeric'}),'mv');
+if(tab==0){var cm=today().slice(0,7),dm=month==cm?+today().slice(8,10):month<cm?dim(month):1,bz=spent(month,'bazar'),bl=spent(month,'bill');
+h+=stepper(date(day),'dv')+'<div class="g">'+[stat('cash',cash(),'tk'),stat('paid',spent(month,'dep'),'tk'),stat('exp',bz+bl,'tk'),stat('today',onDay,'n'),stat('rate',rate(month),'tk'),stat('total',eaten(month),'n'),stat('avg',(bz+bl)/dm,'tk'),stat('bazar',bz,'tk'),stat('service',bl,'tk')].map(function(a){return'<div>'+t(a[0])+'<b data-v="'+a[2]+'" data-f="'+a[3]+'">'+a[1]+'</b></div>'}).join('')+'</div><button class="dl" onclick="report()">'+t('dl')+'</button>'+settleHtml()+charts()+'<h2>'+t('bazar')+'</h2>'+txList('bazar')}
+else if(tab==1){h=stepper(date(day),'dv')+'<h2>'+t('today')+': '+num(onDay)+'</h2>'+(open_()?'':'<p>'+t('lock')+'</p>')+D.members.map(function(m,i){var c=count(m.id),can=open_()&&(isAdmin()||m.id==user.email);
+return row(esc(m.n),t('meals')+' '+num(c),(isAdmin()?'<button class="s off" onclick="set('+i+','+(c-1)+')">−</button><button class="s off" onclick="set('+i+','+(c+1)+')">+</button>':'')+'<button class="s '+(c?'':'off')+'" '+(can?'':'disabled')+' onclick="set('+i+','+(c?0:1)+')">'+t(c?'on':'off')+'</button>')}).join('')}
+else if(tab==2){h+=sheetHtml()}
+else if(tab==3){if(isAcc())h+='<select onchange="kind=this.value;draw()">'+['dep','bazar','bill'].map(function(k){return'<option value="'+k+'"'+(k==kind?' selected':'')+'>'+t(k)+'</option>'}).join('')+'</select>'+(kind=='bill'?'<select id="bk">'+['Electricity','Gas','Maid','Internet'].map(function(k){return'<option value="'+k+'">'+t(k)+'</option>'}).join('')+'</select>':(kind=='bazar'?'<small>'+t('bm')+'</small>':'')+'<select id="me">'+D.members.map(function(m){return'<option value="'+esc(m.id)+'">'+esc(m.n)+'</option>'}).join('')+'</select>'+(kind=='bazar'?'<select id="pd"><option value="fund">'+t('fund')+'</option><option value="own">'+t('own')+'</option></select>':''))+
+'<input id="am" type="number" inputmode="decimal" placeholder="'+t('amount')+'"><input id="dt" type="date" value="'+today()+'"><input id="nt" placeholder="'+t('note')+'"><button onclick="addTx()">'+t('add')+'</button>';
+h+=['dep','bazar','bill'].map(function(k){return'<h2>'+t(k)+': '+tk(spent(month,k))+'</h2>'+txList(k)}).join('')}
+else h=D.members.map(function(m,i){return row(esc(m.n),esc(m.id)+(D.acc.indexOf(m.id)>=0?' • '+t('accAdm'):''),isAdmin()?(/@ds\.local$/.test(m.id)?'':'<button class="s '+(D.acc.indexOf(m.id)>=0?'':'off')+'" onclick="toggleAcc('+i+')">✎</button>')+'<button class="s off" onclick="delM('+i+')">✕</button>':'')}).join('')+(isAdmin()?'<input id="mn" placeholder="'+t('name')+'"><input id="mg" type="email" placeholder="Gmail"><button onclick="addM()">'+t('addm')+'</button>':'')+'<button class="off" onclick="auth.signOut()">'+t('logout')+'</button>';
+var key=tab+month+day+L+(D.tx.length?1:0)+(D.meals.length?1:0)+(D.members.length?1:0),an=key!=lastKey;lastKey=key;$('v').className=an?'an':'';$('v').innerHTML=h;restoreForm(af);if(an)counters()}
+auth.onAuthStateChanged(function(u){subs.forEach(function(f){f()});subs=[];user=u;denied=false;D={members:[],meals:[],tx:[],acc:[]};
+if(u)['members','meals','tx'].forEach(function(c){subs.push(db.collection('ds_'+c).onSnapshot(function(q){D[c]=q.docs.map(function(d){return Object.assign({id:d.id},d.data())});draw()},function(){denied=true;draw()}))});if(u)subs.push(db.doc('settings/ds_admins').onSnapshot(function(d){D.acc=(d.exists&&d.data().emails)||[];draw()},function(){}));draw()});
+draw();if(navigator.serviceWorker)navigator.serviceWorker.register('sw.js');
+</script></body></html>

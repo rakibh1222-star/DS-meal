@@ -1,0 +1,23 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null && request.auth.token.email_verified == true; }
+    function me() { return request.auth.token.email; }
+    // ⚠️ এখানে আপনার Admin Gmail লিখুন (config.js এর ADMIN এর মতোই, ছোট হাতের অক্ষরে)
+    function admin() { return signedIn() && me() == 'rakibh1222@gmail.com'; }
+    function ds() { return signedIn() && exists(/databases/$(database)/documents/ds_members/$(me())); }
+    // অ্যাডমিনের দেওয়া "হিসাব এডিট" অ্যাক্সেস (Members ট্যাব)
+    function accAdmin() { return signedIn() && exists(/databases/$(database)/documents/settings/ds_admins) && me() in get(/databases/$(database)/documents/settings/ds_admins).data.emails; }
+    function beforeDeadline(d) {
+      return request.time < timestamp.date(int(d.split('-')[0]), int(d.split('-')[1]), int(d.split('-')[2])) + duration.value(2, 'h');
+    }
+    match /settings/ds_admins { allow read: if admin() || ds() || accAdmin(); allow write: if admin(); }
+    match /ds_members/{id} { allow read: if admin() || ds() || accAdmin(); allow write: if admin(); }
+    match /ds_tx/{id} { allow read: if admin() || ds() || accAdmin(); allow write: if admin() || accAdmin(); }
+    match /ds_meals/{id} {
+      allow read: if admin() || ds() || accAdmin();
+      allow write: if admin() || (ds() && request.resource.data.e == me() && request.resource.data.c in [0, 1]
+        && id == request.resource.data.d + '_' + me() && beforeDeadline(request.resource.data.d));
+    }
+  }
+}
